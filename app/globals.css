@@ -112,23 +112,26 @@ body {
     transform: scale(0.97);
   }
 
+  .edit-button,
   .delete-button {
     color: var(--text-sub);
     cursor: pointer;
-    transition:
-      color 0.15s ease,
-      opacity 0.15s ease;
+    transition: color 0.15s ease;
+  }
+  .edit-button:hover {
+    color: var(--accent);
   }
   .delete-button:hover {
     color: var(--error);
   }
   /* 마우스를 쓰는 환경에서만 숨김. 터치 화면에서는 항상 보임 */
   @media (hover: hover) {
-    .delete-button {
+    .row-actions {
       opacity: 0;
+      transition: opacity 0.15s ease;
     }
-    .folder-row:hover .delete-button,
-    .delete-button:focus-visible {
+    .folder-row:hover .row-actions,
+    .row-actions:has(:focus-visible) {
       opacity: 1;
     }
   }

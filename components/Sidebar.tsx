@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import DeleteFolderModal from "@/components/DeleteFolderModal";
+import FolderNameModal from "@/components/FolderNameModal";
 import { useFolders } from "@/components/FolderProvider";
+import PencilIcon from "@/components/PencilIcon";
 import TrashIcon from "@/components/TrashIcon";
 import type { Folder } from "@/lib/links";
 
@@ -14,8 +16,10 @@ type SidebarNavProps = {
 };
 
 export function SidebarNav({ currentPath }: SidebarNavProps) {
-  const { folders, removeFolder } = useFolders();
+  const { folders, renameFolder, removeFolder } = useFolders();
   const router = useRouter();
+  /** 이름을 수정 중인 폴더 */
+  const [editing, setEditing] = useState<Folder | null>(null);
   /** 삭제 확인 중인 폴더 */
   const [target, setTarget] = useState<Folder | null>(null);
 
@@ -40,24 +44,42 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
               <Link
                 href={href}
                 aria-current={href === currentPath ? "page" : undefined}
-                className={`nav-item block max-w-48 truncate rounded-lg py-2 pl-3 text-[15px] aria-[current=page]:font-bold ${folder ? "pr-9" : "pr-3"}`}
+                className={`nav-item block max-w-48 truncate rounded-lg py-2 pl-3 text-[15px] aria-[current=page]:font-bold ${folder ? "pr-16" : "pr-3"}`}
               >
                 {name}
               </Link>
               {folder && (
-                <button
-                  type="button"
-                  aria-label={`${name} 폴더 삭제`}
-                  onClick={() => setTarget(folder)}
-                  className="delete-button absolute top-1/2 right-1 -translate-y-1/2 rounded-md p-1.5"
-                >
-                  <TrashIcon />
-                </button>
+                <div className="row-actions absolute top-1/2 right-1 flex -translate-y-1/2">
+                  <button
+                    type="button"
+                    aria-label={`${name} 폴더 수정`}
+                    onClick={() => setEditing(folder)}
+                    className="edit-button rounded-md p-1.5"
+                  >
+                    <PencilIcon />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${name} 폴더 삭제`}
+                    onClick={() => setTarget(folder)}
+                    className="delete-button rounded-md p-1.5"
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
               )}
             </li>
           ))}
         </ul>
       </nav>
+      {editing && (
+        <FolderNameModal
+          title="폴더 이름 수정"
+          folder={editing}
+          onSave={(name) => renameFolder(editing.id, name)}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {target && (
         <DeleteFolderModal
           folder={target}

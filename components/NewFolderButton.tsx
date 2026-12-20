@@ -1,21 +1,21 @@
 "use client";
 
-import { useRef } from "react";
-import NewFolderModal from "@/components/NewFolderModal";
+import { useState } from "react";
+import FolderNameModal from "@/components/FolderNameModal";
+import { useFolders } from "@/components/FolderProvider";
 
 export default function NewFolderButton() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { addFolder } = useFolders();
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => dialogRef.current?.showModal()}
-        className="btn-secondary px-3.5 py-1.5 text-sm"
-      >
+      <button type="button" onClick={() => setIsOpen(true)} className="btn-secondary px-3.5 py-1.5 text-sm">
         + 새 폴더
       </button>
-      <NewFolderModal ref={dialogRef} />
+      {isOpen && (
+        <FolderNameModal title="새 폴더" onSave={addFolder} onClose={() => setIsOpen(false)} />
+      )}
     </>
   );
 }
