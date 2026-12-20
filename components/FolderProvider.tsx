@@ -12,7 +12,8 @@ type FolderContextValue = {
   addFolder: (name: string) => Promise<void>;
   /** 폴더를 저장하는 중 */
   isAdding: boolean;
-  renameFolder: (id: string, name: string) => void;
+  /** 저장에 실패하면 에러를 던짐 */
+  renameFolder: (id: string, name: string) => Promise<void>;
   removeFolder: (id: string) => void;
   /** 삭제한 폴더 id. 처음부터 없던 주소와 구분하는 데 사용 */
   removedIds: string[];
@@ -25,7 +26,7 @@ function toFolder(row: { id: number; name: string }): Folder {
   return { id: String(row.id), name: row.name };
 }
 
-// 수정, 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
+// 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
 export default function FolderProvider({ children }: { children: ReactNode }) {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [status, setStatus] = useState<FolderContextValue["status"]>("loading");
@@ -73,8 +74,17 @@ export default function FolderProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function renameFolder(id: string, name: string) {
-    setFolders((prev) => prev.map((folder) => (folder.id === id ? { ...folder, name } : folder)));
+  async function renameFolder(id: string, name: string) {
+    // 수정된 행이 없으면 single()이 에러를 반환
+    const { data, error } = await createClient()
+      .from("folders")
+      .update({ name })
+      .eq("id", Number(id))
+      .select("id, name")
+      .single();
+    if (error) throw error;
+    const renamed = toFolder(data);
+    setFolders((prev) => prev.map((folder) => (folder.id === id ? renamed : folder)));
   }
 
   function removeFolder(id: string) {
