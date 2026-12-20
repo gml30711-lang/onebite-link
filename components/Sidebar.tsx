@@ -6,6 +6,7 @@ import { useState } from "react";
 import DeleteFolderModal from "@/components/DeleteFolderModal";
 import FolderNameModal from "@/components/FolderNameModal";
 import { useFolders } from "@/components/FolderProvider";
+import LogoutButton from "@/components/LogoutButton";
 import PencilIcon from "@/components/PencilIcon";
 import TrashIcon from "@/components/TrashIcon";
 import type { Folder } from "@/lib/links";
@@ -36,8 +37,9 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
   }
 
   return (
-    <aside className="shrink-0 border-b border-[var(--border)] px-4 py-3 md:w-44 md:border-r md:border-b-0 md:pt-8">
-      <nav aria-label="폴더">
+    <aside className="flex shrink-0 flex-col gap-2 border-b border-[var(--border)] px-4 py-3 md:sticky md:top-[53px] md:h-[calc(100dvh-53px)] md:w-44 md:self-start md:border-r md:border-b-0 md:pt-8">
+      {/* 넓은 화면에서는 사이드바를 화면 높이에 고정하고 폴더 목록만 스크롤해, 로그아웃이 항상 보이게 함 */}
+      <nav aria-label="폴더" className="md:-mx-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-1">
         <ul className="flex gap-1 overflow-x-auto md:flex-col">
           {items.map(({ href, name, folder }) => (
             <li key={href} className="folder-row relative shrink-0">
@@ -77,6 +79,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
           </p>
         )}
       </nav>
+      <LogoutButton />
       {editing && (
         <FolderNameModal
           title="폴더 이름 수정"
