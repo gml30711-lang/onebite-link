@@ -14,7 +14,8 @@ type LinkContextValue = {
   addLink: (link: Omit<LinkItem, "id">) => Promise<void>;
   /** 저장에 실패하면 에러를 던짐 */
   updateLink: (id: string, changes: LinkChanges) => Promise<void>;
-  removeLink: (id: string) => void;
+  /** 삭제에 실패하면 에러를 던짐 */
+  removeLink: (id: string) => Promise<void>;
 };
 
 const LinkContext = createContext<LinkContextValue | null>(null);
@@ -43,7 +44,6 @@ function toLink(row: LinkRow): LinkItem {
   };
 }
 
-// 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
 export default function LinkProvider({ children }: { children: ReactNode }) {
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [status, setStatus] = useState<LinkContextValue["status"]>("loading");
@@ -112,7 +112,9 @@ export default function LinkProvider({ children }: { children: ReactNode }) {
     setLinks((prev) => prev.map((link) => (link.id === id ? updated : link)));
   }
 
-  function removeLink(id: string) {
+  async function removeLink(id: string) {
+    const { error } = await createClient().from("links").delete().eq("id", Number(id));
+    if (error) throw error;
     setLinks((prev) => prev.filter((link) => link.id !== id));
   }
 
