@@ -28,11 +28,11 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
     ...folders.map((folder) => ({ href: `/folder/${folder.id}`, name: folder.name, folder })),
   ];
 
-  function handleDelete(folder: Folder) {
-    setTarget(null);
-    removeFolder(folder.id);
+  async function handleDelete(folder: Folder) {
+    await removeFolder(folder.id);
     // 보고 있던 폴더를 삭제하면 전체 목록으로 이동
-    if (currentPath === `/folder/${folder.id}`) router.replace("/");
+    // 삭제를 기다리는 동안 주소가 바뀔 수 있어 지금 주소를 확인
+    if (window.location.pathname === `/folder/${folder.id}`) router.replace("/");
   }
 
   return (

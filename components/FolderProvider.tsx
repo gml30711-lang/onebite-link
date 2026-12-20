@@ -14,7 +14,8 @@ type FolderContextValue = {
   isAdding: boolean;
   /** 저장에 실패하면 에러를 던짐 */
   renameFolder: (id: string, name: string) => Promise<void>;
-  removeFolder: (id: string) => void;
+  /** 삭제에 실패하면 에러를 던짐 */
+  removeFolder: (id: string) => Promise<void>;
   /** 삭제한 폴더 id. 처음부터 없던 주소와 구분하는 데 사용 */
   removedIds: string[];
 };
@@ -26,7 +27,6 @@ function toFolder(row: { id: number; name: string }): Folder {
   return { id: String(row.id), name: row.name };
 }
 
-// 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
 export default function FolderProvider({ children }: { children: ReactNode }) {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [status, setStatus] = useState<FolderContextValue["status"]>("loading");
@@ -87,7 +87,9 @@ export default function FolderProvider({ children }: { children: ReactNode }) {
     setFolders((prev) => prev.map((folder) => (folder.id === id ? renamed : folder)));
   }
 
-  function removeFolder(id: string) {
+  async function removeFolder(id: string) {
+    const { error } = await createClient().from("folders").delete().eq("id", Number(id));
+    if (error) throw error;
     setFolders((prev) => prev.filter((folder) => folder.id !== id));
     setRemovedIds((prev) => [...prev, id]);
   }
