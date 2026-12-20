@@ -3,10 +3,11 @@
 import { notFound } from "next/navigation";
 import { useFolders } from "@/components/FolderProvider";
 import LinkGrid from "@/components/LinkGrid";
-import { links } from "@/lib/links";
+import { useLinks } from "@/components/LinkProvider";
 
 export default function FolderView({ folderId }: { folderId: string }) {
   const { folders, removedIds } = useFolders();
+  const { links } = useLinks();
   const folder = folders.find((folder) => folder.id === folderId);
   if (!folder) {
     if (!removedIds.includes(folderId)) notFound();

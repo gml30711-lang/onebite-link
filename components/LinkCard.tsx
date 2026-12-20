@@ -1,3 +1,4 @@
+import LinkThumbnail from "@/components/LinkThumbnail";
 import type { LinkItem } from "@/lib/links";
 
 export default function LinkCard({ link }: { link: LinkItem }) {
@@ -10,12 +11,7 @@ export default function LinkCard({ link }: { link: LinkItem }) {
       rel="noopener noreferrer"
       className="card-hover flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]"
     >
-      <div
-        aria-hidden
-        className="flex h-28 items-center justify-center border-b border-[var(--border)] bg-[var(--hover-bg)] text-4xl font-bold uppercase text-[var(--accent)]"
-      >
-        {host[0]}
-      </div>
+      <LinkThumbnail key={link.thumbnail} src={link.thumbnail} fallback={host[0]} />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h2 className="truncate text-lg font-bold leading-snug">{link.title}</h2>
         <p className="line-clamp-2 text-sm text-[var(--text-sub)]">{link.description}</p>

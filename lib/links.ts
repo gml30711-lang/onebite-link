@@ -9,6 +9,8 @@ export type LinkItem = {
   title: string;
   description: string;
   url: string;
+  /** 썸네일 이미지 주소 */
+  thumbnail?: string;
 };
 
 // 화면 구성을 위한 예시 데이터
