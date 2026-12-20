@@ -9,21 +9,27 @@ type FolderSelectProps = {
 
 export default function FolderSelect({ folders, value, onChange }: FolderSelectProps) {
   return (
-    <select
-      required
-      aria-label="폴더"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="cursor-pointer rounded-lg border border-foreground/20 bg-background px-3 py-2"
-    >
-      <option value="" disabled>
-        폴더 선택
-      </option>
-      {folders.map((folder) => (
-        <option key={folder.id} value={folder.id}>
-          {folder.name}
+    <div className="relative">
+      <select
+        required
+        aria-label="폴더"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="field cursor-pointer appearance-none pr-10 invalid:text-[var(--placeholder)]"
+      >
+        <option value="" disabled>
+          폴더 선택
         </option>
-      ))}
-    </select>
+        {folders.map((folder) => (
+          <option key={folder.id} value={folder.id}>
+            {folder.name}
+          </option>
+        ))}
+      </select>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-4 size-2 -translate-y-3/4 rotate-45 border-r-2 border-b-2 border-[var(--text-sub)]"
+      />
+    </div>
   );
 }

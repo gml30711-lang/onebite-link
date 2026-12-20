@@ -17,7 +17,7 @@ export function SidebarNav({ folders, currentPath }: SidebarNavProps) {
   ];
 
   return (
-    <aside className="shrink-0 border-b border-foreground/10 p-4 md:w-56 md:border-r md:border-b-0">
+    <aside className="shrink-0 border-b border-[var(--border)] px-4 py-3 md:w-44 md:border-r md:border-b-0 md:pt-8">
       <nav aria-label="폴더">
         <ul className="flex gap-1 overflow-x-auto md:flex-col">
           {items.map((item) => (
@@ -25,7 +25,7 @@ export function SidebarNav({ folders, currentPath }: SidebarNavProps) {
               <Link
                 href={item.href}
                 aria-current={item.href === currentPath ? "page" : undefined}
-                className="block rounded-lg px-3 py-2 text-sm hover:bg-foreground/5 aria-[current=page]:bg-foreground/10 aria-[current=page]:font-semibold"
+                className="nav-item block rounded-lg px-3 py-2 text-[15px] aria-[current=page]:font-bold"
               >
                 {item.name}
               </Link>

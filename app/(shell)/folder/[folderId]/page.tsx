@@ -11,8 +11,14 @@ export default function FolderPage({ params }: PageProps<"/folder/[folderId]">) 
   return (
     <Suspense>
       {params.then(({ folderId }) => {
-        if (!folders.some((folder) => folder.id === folderId)) notFound();
-        return <LinkGrid links={links.filter((link) => link.folderId === folderId)} />;
+        const folder = folders.find((folder) => folder.id === folderId);
+        if (!folder) notFound();
+        return (
+          <>
+            <h1 className="mb-6 text-2xl font-bold leading-snug">{folder.name}</h1>
+            <LinkGrid links={links.filter((link) => link.folderId === folderId)} />
+          </>
+        );
       })}
     </Suspense>
   );

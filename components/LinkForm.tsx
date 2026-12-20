@@ -23,7 +23,7 @@ export default function LinkForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <input
         type="url"
         required
@@ -31,13 +31,13 @@ export default function LinkForm() {
         placeholder="https://example.com"
         value={url}
         onChange={(event) => setUrl(event.target.value)}
-        className="rounded-lg border border-foreground/20 bg-transparent px-3 py-2"
+        className="field"
       />
       <FolderSelect folders={folders} value={folderId} onChange={setFolderId} />
       <button
         type="submit"
         disabled={url.trim() === "" || folderId === ""}
-        className="self-end rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background enabled:cursor-pointer enabled:hover:opacity-80 disabled:opacity-40"
+        className="btn-primary mt-3 px-5 py-3 text-base"
       >
         저장
       </button>
