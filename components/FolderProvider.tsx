@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { useUserList } from "@/components/useUserList";
 import type { Folder } from "@/lib/links";
 import { createClient } from "@/utils/supabase/client";
 
@@ -27,34 +28,27 @@ function toFolder(row: { id: number; name: string }): Folder {
   return { id: String(row.id), name: row.name };
 }
 
+async function fetchFolders(userId: string) {
+  const { data, error } = await createClient()
+    .from("folders")
+    .select("id, name")
+    .eq("user_id", userId)
+    .order("id");
+  if (error) throw error;
+  return data.map(toFolder);
+}
+
+/** 먼저 만든 폴더가 앞에 오도록 정렬 */
+function byOldest(a: Folder, b: Folder) {
+  return Number(a.id) - Number(b.id);
+}
+
 export default function FolderProvider({ children }: { children: ReactNode }) {
-  const [folders, setFolders] = useState<Folder[]>([]);
-  const [status, setStatus] = useState<FolderContextValue["status"]>("loading");
+  const { items: folders, status, updateItems: setFolders } = useUserList(fetchFolders, byOldest);
   const [isAdding, setIsAdding] = useState(false);
   /** 화면이 다시 그려지기 전에 들어오는 중복 요청까지 막음 */
   const addingRef = useRef(false);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadFolders() {
-      const { data, error } = await createClient().from("folders").select("id, name").order("id");
-      if (ignore) return;
-      if (error) {
-        console.error(error);
-        setStatus("error");
-        return;
-      }
-      setFolders(data.map(toFolder));
-      setStatus("ready");
-    }
-
-    loadFolders();
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   async function addFolder(name: string) {
     if (addingRef.current) return;

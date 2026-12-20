@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+import { useUserList } from "@/components/useUserList";
 import type { LinkItem } from "@/lib/links";
 import { createClient } from "@/utils/supabase/client";
 
@@ -44,39 +45,23 @@ function toLink(row: LinkRow): LinkItem {
   };
 }
 
+async function fetchLinks(userId: string) {
+  const { data, error } = await createClient()
+    .from("links")
+    .select(COLUMNS)
+    .eq("user_id", userId)
+    .order("id", { ascending: false });
+  if (error) throw error;
+  return data.map(toLink);
+}
+
+/** 최근에 추가한 링크가 앞에 오도록 정렬 */
+function byNewest(a: LinkItem, b: LinkItem) {
+  return Number(b.id) - Number(a.id);
+}
+
 export default function LinkProvider({ children }: { children: ReactNode }) {
-  const [links, setLinks] = useState<LinkItem[]>([]);
-  const [status, setStatus] = useState<LinkContextValue["status"]>("loading");
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadLinks() {
-      // 최근에 추가한 링크가 앞에 오도록 정렬
-      const { data, error } = await createClient()
-        .from("links")
-        .select(COLUMNS)
-        .order("id", { ascending: false });
-      if (ignore) return;
-      if (error) {
-        console.error(error);
-        setStatus("error");
-        return;
-      }
-      const loaded = data.map(toLink);
-      // 불러오는 동안 추가한 링크가 사라지지 않도록 합침
-      setLinks((prev) => [
-        ...prev.filter((link) => !loaded.some((other) => other.id === link.id)),
-        ...loaded,
-      ]);
-      setStatus("ready");
-    }
-
-    loadLinks();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  const { items: links, status, updateItems: setLinks } = useUserList(fetchLinks, byNewest);
 
   async function addLink(link: Omit<LinkItem, "id">) {
     const { data, error } = await createClient()
