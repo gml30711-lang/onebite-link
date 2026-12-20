@@ -16,7 +16,7 @@ type SidebarNavProps = {
 };
 
 export function SidebarNav({ currentPath }: SidebarNavProps) {
-  const { folders, renameFolder, removeFolder } = useFolders();
+  const { folders, status, renameFolder, removeFolder } = useFolders();
   const router = useRouter();
   /** 이름을 수정 중인 폴더 */
   const [editing, setEditing] = useState<Folder | null>(null);
@@ -71,6 +71,11 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
             </li>
           ))}
         </ul>
+        {status === "error" && (
+          <p role="alert" className="mt-2 px-3 text-[13px] text-[var(--error)]">
+            폴더를 불러오지 못했습니다.
+          </p>
+        )}
       </nav>
       {editing && (
         <FolderNameModal

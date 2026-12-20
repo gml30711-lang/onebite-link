@@ -1,11 +1,17 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { folders as initialFolders, type Folder } from "@/lib/links";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Folder } from "@/lib/links";
+import { createClient } from "@/utils/supabase/client";
 
 type FolderContextValue = {
   folders: Folder[];
-  addFolder: (name: string) => void;
+  /** 저장된 폴더를 불러오는 상태 */
+  status: "loading" | "ready" | "error";
+  /** 저장에 실패하면 에러를 던짐 */
+  addFolder: (name: string) => Promise<void>;
+  /** 폴더를 저장하는 중 */
+  isAdding: boolean;
   renameFolder: (id: string, name: string) => void;
   removeFolder: (id: string) => void;
   /** 삭제한 폴더 id. 처음부터 없던 주소와 구분하는 데 사용 */
@@ -14,13 +20,57 @@ type FolderContextValue = {
 
 const FolderContext = createContext<FolderContextValue | null>(null);
 
-// 아직 저장소가 없어서, 폴더를 추가, 수정, 삭제한 내용은 새로고침하면 사라짐
+/** DB의 숫자 id를 화면에서 쓰는 문자열 id로 변환 */
+function toFolder(row: { id: number; name: string }): Folder {
+  return { id: String(row.id), name: row.name };
+}
+
+// 수정, 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
 export default function FolderProvider({ children }: { children: ReactNode }) {
-  const [folders, setFolders] = useState(initialFolders);
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [status, setStatus] = useState<FolderContextValue["status"]>("loading");
+  const [isAdding, setIsAdding] = useState(false);
+  /** 화면이 다시 그려지기 전에 들어오는 중복 요청까지 막음 */
+  const addingRef = useRef(false);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
 
-  function addFolder(name: string) {
-    setFolders((prev) => [...prev, { id: String(Date.now()), name }]);
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadFolders() {
+      const { data, error } = await createClient().from("folders").select("id, name").order("id");
+      if (ignore) return;
+      if (error) {
+        console.error(error);
+        setStatus("error");
+        return;
+      }
+      setFolders(data.map(toFolder));
+      setStatus("ready");
+    }
+
+    loadFolders();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function addFolder(name: string) {
+    if (addingRef.current) return;
+    addingRef.current = true;
+    setIsAdding(true);
+    try {
+      const { data, error } = await createClient()
+        .from("folders")
+        .insert({ name })
+        .select("id, name")
+        .single();
+      if (error) throw error;
+      setFolders((prev) => [...prev, toFolder(data)]);
+    } finally {
+      addingRef.current = false;
+      setIsAdding(false);
+    }
   }
 
   function renameFolder(id: string, name: string) {
@@ -33,7 +83,9 @@ export default function FolderProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FolderContext value={{ folders, addFolder, renameFolder, removeFolder, removedIds }}>
+    <FolderContext
+      value={{ folders, status, addFolder, isAdding, renameFolder, removeFolder, removedIds }}
+    >
       {children}
     </FolderContext>
   );
