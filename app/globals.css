@@ -12,6 +12,7 @@
   --border: #ebebeb;
   --hover-bg: #fff5ef;
   --disabled-bg: #f4f4f4;
+  --error: #f04452;
 }
 
 body {
@@ -76,6 +77,23 @@ body {
     cursor: not-allowed;
   }
 
+  .btn-secondary {
+    border-radius: 8px;
+    background: var(--hover-bg);
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+  }
+  .btn-secondary:hover {
+    opacity: 0.8;
+  }
+  .btn-secondary:active {
+    transform: scale(0.97);
+  }
+
   .field {
     width: 100%;
     border: 1px solid var(--border);
@@ -91,6 +109,9 @@ body {
   }
   .field:focus {
     border-color: var(--accent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--error);
   }
 
   /* 키보드로 이동할 때 현재 위치 표시 */

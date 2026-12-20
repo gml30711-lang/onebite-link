@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Folder } from "@/lib/links";
+import { useFolders } from "@/components/FolderProvider";
 
 type SidebarNavProps = {
-  folders: Folder[];
   /** 현재 주소. 아직 알 수 없으면 null */
   currentPath: string | null;
 };
 
-export function SidebarNav({ folders, currentPath }: SidebarNavProps) {
+export function SidebarNav({ currentPath }: SidebarNavProps) {
+  const { folders } = useFolders();
   const items = [
     { href: "/", name: "All" },
     ...folders.map((folder) => ({ href: `/folder/${folder.id}`, name: folder.name })),
@@ -25,7 +25,7 @@ export function SidebarNav({ folders, currentPath }: SidebarNavProps) {
               <Link
                 href={item.href}
                 aria-current={item.href === currentPath ? "page" : undefined}
-                className="nav-item block rounded-lg px-3 py-2 text-[15px] aria-[current=page]:font-bold"
+                className="nav-item block max-w-48 truncate rounded-lg px-3 py-2 text-[15px] aria-[current=page]:font-bold"
               >
                 {item.name}
               </Link>
@@ -37,6 +37,6 @@ export function SidebarNav({ folders, currentPath }: SidebarNavProps) {
   );
 }
 
-export default function Sidebar({ folders }: { folders: Folder[] }) {
-  return <SidebarNav folders={folders} currentPath={usePathname()} />;
+export default function Sidebar() {
+  return <SidebarNav currentPath={usePathname()} />;
 }

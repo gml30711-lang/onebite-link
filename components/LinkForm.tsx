@@ -1,10 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useState, type SubmitEvent } from "react";
+import { useFolders } from "@/components/FolderProvider";
 import FolderSelect from "@/components/FolderSelect";
-import { folders } from "@/lib/links";
 
 export default function LinkForm() {
+  const { folders } = useFolders();
   const [url, setUrl] = useState("");
   const [folderId, setFolderId] = useState("");
 
