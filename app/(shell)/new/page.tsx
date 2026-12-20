@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import LinkForm from "@/components/LinkForm";
+
+export const metadata: Metadata = {
+  title: "링크 추가",
+  description: "새 링크를 원하는 폴더에 저장하세요.",
+};
 
 export default function NewLinkPage() {
   return (

@@ -3,7 +3,8 @@ import Link from "next/link";
 import SignupForm from "@/components/SignupForm";
 
 export const metadata: Metadata = {
-  title: "회원가입 | 한입 링크",
+  title: "회원가입",
+  description: "가입하고 링크를 폴더별로 모아보세요.",
 };
 
 export default function SignupPage() {
