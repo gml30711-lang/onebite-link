@@ -6,11 +6,12 @@ import { links as initialLinks, type LinkItem } from "@/lib/links";
 type LinkContextValue = {
   links: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => void;
+  removeLink: (id: string) => void;
 };
 
 const LinkContext = createContext<LinkContextValue | null>(null);
 
-// 아직 저장소가 없어서, 추가한 링크는 새로고침하면 사라짐
+// 아직 저장소가 없어서, 추가, 삭제한 내용은 새로고침하면 사라짐
 export default function LinkProvider({ children }: { children: ReactNode }) {
   const [links, setLinks] = useState(initialLinks);
 
@@ -19,7 +20,11 @@ export default function LinkProvider({ children }: { children: ReactNode }) {
     setLinks((prev) => [{ ...link, id: crypto.randomUUID() }, ...prev]);
   }
 
-  return <LinkContext value={{ links, addLink }}>{children}</LinkContext>;
+  function removeLink(id: string) {
+    setLinks((prev) => prev.filter((link) => link.id !== id));
+  }
+
+  return <LinkContext value={{ links, addLink, removeLink }}>{children}</LinkContext>;
 }
 
 export function useLinks() {

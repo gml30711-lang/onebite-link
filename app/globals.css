@@ -28,7 +28,8 @@ body {
     background: var(--card);
     transition: background-color 0.15s ease;
   }
-  .card-hover:hover {
+  .card-hover:hover,
+  .link-card:hover .card-hover {
     background: var(--hover-bg);
   }
 
@@ -131,6 +132,7 @@ body {
       transition: opacity 0.15s ease;
     }
     .folder-row:hover .row-actions,
+    .link-card:hover .row-actions,
     .row-actions:has(:focus-visible) {
       opacity: 1;
     }
