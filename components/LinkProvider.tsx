@@ -4,13 +4,16 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { LinkItem } from "@/lib/links";
 import { createClient } from "@/utils/supabase/client";
 
+type LinkChanges = Pick<LinkItem, "folderId" | "title" | "description">;
+
 type LinkContextValue = {
   links: LinkItem[];
   /** 저장된 링크를 불러오는 상태 */
   status: "loading" | "ready" | "error";
   /** 저장에 실패하면 에러를 던짐 */
   addLink: (link: Omit<LinkItem, "id">) => Promise<void>;
-  updateLink: (id: string, changes: Partial<Omit<LinkItem, "id">>) => void;
+  /** 저장에 실패하면 에러를 던짐 */
+  updateLink: (id: string, changes: LinkChanges) => Promise<void>;
   removeLink: (id: string) => void;
 };
 
@@ -40,7 +43,7 @@ function toLink(row: LinkRow): LinkItem {
   };
 }
 
-// 수정, 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
+// 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
 export default function LinkProvider({ children }: { children: ReactNode }) {
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [status, setStatus] = useState<LinkContextValue["status"]>("loading");
@@ -92,8 +95,21 @@ export default function LinkProvider({ children }: { children: ReactNode }) {
     setLinks((prev) => [toLink(data), ...prev]);
   }
 
-  function updateLink(id: string, changes: Partial<Omit<LinkItem, "id">>) {
-    setLinks((prev) => prev.map((link) => (link.id === id ? { ...link, ...changes } : link)));
+  async function updateLink(id: string, changes: LinkChanges) {
+    // 수정된 행이 없으면 single()이 에러를 반환
+    const { data, error } = await createClient()
+      .from("links")
+      .update({
+        folder_id: Number(changes.folderId),
+        title: changes.title,
+        description: changes.description || null,
+      })
+      .eq("id", Number(id))
+      .select(COLUMNS)
+      .single();
+    if (error) throw error;
+    const updated = toLink(data);
+    setLinks((prev) => prev.map((link) => (link.id === id ? updated : link)));
   }
 
   function removeLink(id: string) {

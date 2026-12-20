@@ -8,7 +8,7 @@ import type { LinkItem } from "@/lib/links";
 
 type EditLinkModalProps = {
   link: LinkItem;
-  onSave: (changes: Pick<LinkItem, "folderId" | "title" | "description">) => void;
+  onSave: (changes: Pick<LinkItem, "folderId" | "title" | "description">) => Promise<void>;
   onClose: () => void;
 };
 
@@ -17,15 +17,25 @@ export default function EditLinkModal({ link, onSave, onClose }: EditLinkModalPr
   const [selectedId, setFolderId] = useState(link.folderId);
   const [title, setTitle] = useState(link.title);
   const [description, setDescription] = useState(link.description);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   // 링크가 있던 폴더가 삭제됐다면 다시 고르게 함
   const folderId = folders.some((folder) => folder.id === selectedId) ? selectedId : "";
   const incomplete = folderId === "" || title.trim() === "";
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (incomplete) return;
-    onSave({ folderId, title: title.trim(), description: description.trim() });
-    onClose();
+    if (saving || incomplete) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await onSave({ folderId, title: title.trim(), description: description.trim() });
+      onClose();
+    } catch (error) {
+      console.error(error);
+      setFailed(true);
+      setSaving(false);
+    }
   }
 
   return (
@@ -48,12 +58,17 @@ export default function EditLinkModal({ link, onSave, onClose }: EditLinkModalPr
           onChange={(event) => setDescription(event.target.value)}
           className="field resize-none"
         />
+        {failed && (
+          <p role="alert" className="text-[13px] text-[var(--error)]">
+            저장하지 못했습니다. 다시 시도해 주세요.
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="btn-secondary px-5 py-3">
             취소
           </button>
-          <button type="submit" disabled={incomplete} className="btn-primary px-5 py-3">
-            저장
+          <button type="submit" disabled={saving || incomplete} className="btn-primary px-5 py-3">
+            {saving ? "저장 중..." : "저장"}
           </button>
         </div>
       </form>
