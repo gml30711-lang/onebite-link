@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import KakaoLoginButton from "@/components/KakaoLoginButton";
 import LoginForm from "@/components/LoginForm";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export default function LoginPage() {
   return (
     <>
       <LoginForm />
+      <KakaoLoginButton />
       <div className="flex flex-col gap-3 text-center text-[13px] text-[var(--text-sub)]">
         <p>
           <Link href="/forgot-password" className="logo-link font-bold text-[var(--accent)]">
