@@ -6,9 +6,12 @@ import LinkGrid from "@/components/LinkGrid";
 import { links } from "@/lib/links";
 
 export default function FolderView({ folderId }: { folderId: string }) {
-  const { folders } = useFolders();
+  const { folders, removedIds } = useFolders();
   const folder = folders.find((folder) => folder.id === folderId);
-  if (!folder) notFound();
+  if (!folder) {
+    if (!removedIds.includes(folderId)) notFound();
+    return <p className="py-16 text-center text-[var(--text-sub)]">삭제된 폴더입니다.</p>;
+  }
 
   return (
     <>

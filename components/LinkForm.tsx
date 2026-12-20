@@ -7,7 +7,9 @@ import FolderSelect from "@/components/FolderSelect";
 export default function LinkForm() {
   const { folders } = useFolders();
   const [url, setUrl] = useState("");
-  const [folderId, setFolderId] = useState("");
+  const [selectedId, setFolderId] = useState("");
+  // 고른 폴더가 삭제되면 선택을 해제
+  const folderId = folders.some((folder) => folder.id === selectedId) ? selectedId : "";
 
   // 페이지를 벗어나도 상태가 유지되므로, 저장하지 않은 입력값은 비움
   useLayoutEffect(

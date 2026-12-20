@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import DeleteFolderModal from "@/components/DeleteFolderModal";
 import { useFolders } from "@/components/FolderProvider";
+import TrashIcon from "@/components/TrashIcon";
+import type { Folder } from "@/lib/links";
 
 type SidebarNavProps = {
   /** 현재 주소. 아직 알 수 없으면 null */
@@ -10,29 +14,57 @@ type SidebarNavProps = {
 };
 
 export function SidebarNav({ currentPath }: SidebarNavProps) {
-  const { folders } = useFolders();
+  const { folders, removeFolder } = useFolders();
+  const router = useRouter();
+  /** 삭제 확인 중인 폴더 */
+  const [target, setTarget] = useState<Folder | null>(null);
+
   const items = [
-    { href: "/", name: "All" },
-    ...folders.map((folder) => ({ href: `/folder/${folder.id}`, name: folder.name })),
+    { href: "/", name: "All", folder: null },
+    ...folders.map((folder) => ({ href: `/folder/${folder.id}`, name: folder.name, folder })),
   ];
+
+  function handleDelete(folder: Folder) {
+    setTarget(null);
+    removeFolder(folder.id);
+    // 보고 있던 폴더를 삭제하면 전체 목록으로 이동
+    if (currentPath === `/folder/${folder.id}`) router.replace("/");
+  }
 
   return (
     <aside className="shrink-0 border-b border-[var(--border)] px-4 py-3 md:w-44 md:border-r md:border-b-0 md:pt-8">
       <nav aria-label="폴더">
         <ul className="flex gap-1 overflow-x-auto md:flex-col">
-          {items.map((item) => (
-            <li key={item.href} className="shrink-0">
+          {items.map(({ href, name, folder }) => (
+            <li key={href} className="folder-row relative shrink-0">
               <Link
-                href={item.href}
-                aria-current={item.href === currentPath ? "page" : undefined}
-                className="nav-item block max-w-48 truncate rounded-lg px-3 py-2 text-[15px] aria-[current=page]:font-bold"
+                href={href}
+                aria-current={href === currentPath ? "page" : undefined}
+                className={`nav-item block max-w-48 truncate rounded-lg py-2 pl-3 text-[15px] aria-[current=page]:font-bold ${folder ? "pr-9" : "pr-3"}`}
               >
-                {item.name}
+                {name}
               </Link>
+              {folder && (
+                <button
+                  type="button"
+                  aria-label={`${name} 폴더 삭제`}
+                  onClick={() => setTarget(folder)}
+                  className="delete-button absolute top-1/2 right-1 -translate-y-1/2 rounded-md p-1.5"
+                >
+                  <TrashIcon />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       </nav>
+      {target && (
+        <DeleteFolderModal
+          folder={target}
+          onConfirm={() => handleDelete(target)}
+          onClose={() => setTarget(null)}
+        />
+      )}
     </aside>
   );
 }

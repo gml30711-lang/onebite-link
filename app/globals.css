@@ -39,6 +39,7 @@ body {
       background-color 0.15s ease;
   }
   .nav-item:hover,
+  .folder-row:hover .nav-item,
   .nav-item[aria-current="page"] {
     background: var(--hover-bg);
     color: var(--accent);
@@ -92,6 +93,44 @@ body {
   }
   .btn-secondary:active {
     transform: scale(0.97);
+  }
+
+  .btn-danger {
+    border-radius: 8px;
+    background: var(--error);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+  }
+  .btn-danger:hover {
+    opacity: 0.85;
+  }
+  .btn-danger:active {
+    transform: scale(0.97);
+  }
+
+  .delete-button {
+    color: var(--text-sub);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      opacity 0.15s ease;
+  }
+  .delete-button:hover {
+    color: var(--error);
+  }
+  /* 마우스를 쓰는 환경에서만 숨김. 터치 화면에서는 항상 보임 */
+  @media (hover: hover) {
+    .delete-button {
+      opacity: 0;
+    }
+    .folder-row:hover .delete-button,
+    .delete-button:focus-visible {
+      opacity: 1;
+    }
   }
 
   .field {
