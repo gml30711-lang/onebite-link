@@ -29,7 +29,7 @@ export const updateSession = async (request: NextRequest) => {
   });
 
   // 만료된 토큰을 여기서 갱신합니다.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
 
-  return supabaseResponse;
+  return { response: supabaseResponse, isLoggedIn: Boolean(data?.claims) };
 };
