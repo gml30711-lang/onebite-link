@@ -17,6 +17,12 @@ export default function SignupPage() {
           로그인
         </Link>
       </p>
+      <p className="text-center text-[13px]">
+        {/* 입력 중인 값이 사라지지 않도록 새 탭에서 엶 */}
+        <Link href="/privacy" target="_blank" className="logo-link text-[var(--text-sub)]">
+          개인정보 처리방침
+        </Link>
+      </p>
     </>
   );
 }

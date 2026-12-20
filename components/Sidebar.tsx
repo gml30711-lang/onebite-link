@@ -80,6 +80,9 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
         )}
       </nav>
       <LogoutButton />
+      <Link href="/privacy" className="logo-link px-3 text-[13px] text-[var(--text-sub)]">
+        개인정보 처리방침
+      </Link>
       {editing && (
         <FolderNameModal
           title="폴더 이름 수정"
