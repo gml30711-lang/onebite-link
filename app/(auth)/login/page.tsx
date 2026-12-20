@@ -10,12 +10,19 @@ export default function LoginPage() {
   return (
     <>
       <LoginForm />
-      <p className="text-center text-[13px] text-[var(--text-sub)]">
-        계정이 없으신가요?{" "}
-        <Link href="/signup" className="logo-link font-bold text-[var(--accent)]">
-          회원가입
-        </Link>
-      </p>
+      <div className="flex flex-col gap-3 text-center text-[13px] text-[var(--text-sub)]">
+        <p>
+          <Link href="/forgot-password" className="logo-link font-bold text-[var(--accent)]">
+            비밀번호 찾기
+          </Link>
+        </p>
+        <p>
+          계정이 없으신가요?{" "}
+          <Link href="/signup" className="logo-link font-bold text-[var(--accent)]">
+            회원가입
+          </Link>
+        </p>
+      </div>
     </>
   );
 }
