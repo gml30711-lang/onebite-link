@@ -26,6 +26,8 @@ export default function LinkForm() {
   const [saving, setSaving] = useState(false);
   /** 페이지를 벗어날 때마다 증가. 저장 중에 벗어났는지 확인하는 데 사용 */
   const leaveCount = useRef(0);
+  /** 화면이 다시 그려지기 전에 들어오는 중복 요청까지 막음 */
+  const savingRef = useRef(false);
   const [selectedId, setFolderId] = useState("");
   // 고른 폴더가 삭제되면 선택을 해제
   const folderId = folders.some((folder) => folder.id === selectedId) ? selectedId : "";
@@ -37,14 +39,13 @@ export default function LinkForm() {
       setUrl("");
       setFolderId("");
       setError("");
-      setSaving(false);
     },
     [],
   );
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (savingRef.current) return;
 
     const target = new URL(url.trim());
     if (target.protocol !== "http:" && target.protocol !== "https:") {
@@ -52,18 +53,30 @@ export default function LinkForm() {
       return;
     }
 
+    savingRef.current = true;
     setSaving(true);
+    setError("");
     const startedAt = leaveCount.current;
-    const info = await fetchOpenGraph(target.href);
-    addLink({
-      folderId,
-      url: target.href,
-      title: info?.title || target.hostname.replace(/^www\./, ""),
-      description: info?.description ?? "",
-      thumbnail: info?.thumbnail ?? "",
-    });
-    // 기다리는 동안 다른 페이지로 이동했다면 그대로 둠
-    if (leaveCount.current === startedAt) router.push(`/folder/${folderId}`);
+    try {
+      const info = await fetchOpenGraph(target.href);
+      await addLink({
+        folderId,
+        url: target.href,
+        title: info?.title || target.hostname.replace(/^www\./, ""),
+        description: info?.description ?? "",
+        thumbnail: info?.thumbnail ?? "",
+      });
+      // 기다리는 동안 다른 페이지로 이동했다면 그대로 둠
+      if (leaveCount.current === startedAt) router.push(`/folder/${folderId}`);
+    } catch (error) {
+      console.error(error);
+      if (leaveCount.current === startedAt) {
+        setError("저장하지 못했습니다. 다시 시도해 주세요.");
+      }
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   return (

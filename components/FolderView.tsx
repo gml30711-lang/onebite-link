@@ -7,7 +7,7 @@ import { useLinks } from "@/components/LinkProvider";
 
 export default function FolderView({ folderId }: { folderId: string }) {
   const { folders, status, removedIds } = useFolders();
-  const { links } = useLinks();
+  const { links, status: linkStatus } = useLinks();
   const folder = folders.find((folder) => folder.id === folderId);
   if (!folder) {
     // 불러오기 전이나 실패했을 때는 없는 폴더인지 알 수 없음
@@ -19,7 +19,10 @@ export default function FolderView({ folderId }: { folderId: string }) {
   return (
     <>
       <h1 className="mb-6 text-2xl font-bold leading-snug break-words">{folder.name}</h1>
-      <LinkGrid links={links.filter((link) => link.folderId === folderId)} />
+      <LinkGrid
+        links={links.filter((link) => link.folderId === folderId)}
+        status={linkStatus}
+      />
     </>
   );
 }

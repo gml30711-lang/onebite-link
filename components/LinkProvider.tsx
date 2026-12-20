@@ -1,24 +1,95 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { links as initialLinks, type LinkItem } from "@/lib/links";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { LinkItem } from "@/lib/links";
+import { createClient } from "@/utils/supabase/client";
 
 type LinkContextValue = {
   links: LinkItem[];
-  addLink: (link: Omit<LinkItem, "id">) => void;
+  /** 저장된 링크를 불러오는 상태 */
+  status: "loading" | "ready" | "error";
+  /** 저장에 실패하면 에러를 던짐 */
+  addLink: (link: Omit<LinkItem, "id">) => Promise<void>;
   updateLink: (id: string, changes: Partial<Omit<LinkItem, "id">>) => void;
   removeLink: (id: string) => void;
 };
 
 const LinkContext = createContext<LinkContextValue | null>(null);
 
-// 아직 저장소가 없어서, 추가, 수정, 삭제한 내용은 새로고침하면 사라짐
-export default function LinkProvider({ children }: { children: ReactNode }) {
-  const [links, setLinks] = useState(initialLinks);
+const COLUMNS = "id, url, title, description, thumbnail_url, folder_id";
 
-  function addLink(link: Omit<LinkItem, "id">) {
+type LinkRow = {
+  id: number;
+  url: string;
+  title: string | null;
+  description: string | null;
+  thumbnail_url: string | null;
+  folder_id: number | null;
+};
+
+/** DB의 행을 화면에서 쓰는 형태로 변환 */
+function toLink(row: LinkRow): LinkItem {
+  return {
+    id: String(row.id),
+    // 폴더가 없는 링크는 빈 문자열
+    folderId: row.folder_id === null ? "" : String(row.folder_id),
+    url: row.url,
+    title: row.title || row.url,
+    description: row.description ?? "",
+    thumbnail: row.thumbnail_url ?? "",
+  };
+}
+
+// 수정, 삭제는 아직 저장하지 않아서 새로고침하면 원래대로 돌아옴
+export default function LinkProvider({ children }: { children: ReactNode }) {
+  const [links, setLinks] = useState<LinkItem[]>([]);
+  const [status, setStatus] = useState<LinkContextValue["status"]>("loading");
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadLinks() {
+      // 최근에 추가한 링크가 앞에 오도록 정렬
+      const { data, error } = await createClient()
+        .from("links")
+        .select(COLUMNS)
+        .order("id", { ascending: false });
+      if (ignore) return;
+      if (error) {
+        console.error(error);
+        setStatus("error");
+        return;
+      }
+      const loaded = data.map(toLink);
+      // 불러오는 동안 추가한 링크가 사라지지 않도록 합침
+      setLinks((prev) => [
+        ...prev.filter((link) => !loaded.some((other) => other.id === link.id)),
+        ...loaded,
+      ]);
+      setStatus("ready");
+    }
+
+    loadLinks();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function addLink(link: Omit<LinkItem, "id">) {
+    const { data, error } = await createClient()
+      .from("links")
+      .insert({
+        url: link.url,
+        title: link.title,
+        description: link.description || null,
+        thumbnail_url: link.thumbnail || null,
+        folder_id: Number(link.folderId),
+      })
+      .select(COLUMNS)
+      .single();
+    if (error) throw error;
     // 새 링크가 목록 맨 앞에 보이도록 추가
-    setLinks((prev) => [{ ...link, id: crypto.randomUUID() }, ...prev]);
+    setLinks((prev) => [toLink(data), ...prev]);
   }
 
   function updateLink(id: string, changes: Partial<Omit<LinkItem, "id">>) {
@@ -29,7 +100,7 @@ export default function LinkProvider({ children }: { children: ReactNode }) {
     setLinks((prev) => prev.filter((link) => link.id !== id));
   }
 
-  return <LinkContext value={{ links, addLink, updateLink, removeLink }}>{children}</LinkContext>;
+  return <LinkContext value={{ links, status, addLink, updateLink, removeLink }}>{children}</LinkContext>;
 }
 
 export function useLinks() {
